@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B-2 Spirit 1:35 RC</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Spec sheet and interactive 3D model of a 1:35 scale radio-controlled B-2 Spirit flying wing with two buried 64 mm ducted fans and a 3D-printed airframe, designed in Fusion 360.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="B-2 Spirit 1:35 RC">
+<meta property="og:description" content="Spec sheet and interactive 3D model of a 1:35 scale radio-controlled B-2 Spirit flying wing with two buried 64 mm ducted fans and a 3D-printed airframe, designed in Fusion 360.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Cpath d='M3 19 16 9l13 10-4 2-3-2-3 2-3-2-3 2-3-2-3 2z' fill='%23e7e9ec'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Same layout as the SPEED-QUAD TS5 sheet: black model bay first, then a numbered technical data sheet;
+   brand stamp + Instagram in the masthead and footer. Single dark look by request. */
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --fg: #e7e9ec;
+  --muted: #8c929b;
+  --faint: #5b6068;
+  --line: #1c1f24;
+  --line2: #2c3037;
+  --accent: #d0142c;          /* brand stamp red */
+  --accent-ink: #ff4458;
+  --gold: #c9a24a;            /* the B-2's gold-tinted canopy coating */
+  --c-airframe: #8b9099;
+  --c-battery: #dcae22;
+  --c-edf: #c3122a;
+  --c-avionics: #2f8f4e;
+  --c-esc: #2a6ad0;
+  --c-carbon: #3e4147;
+  --c-gear: #d9dbde;
+  --c-servo: #5d626b;
+  --c-wiring: #6b7078;
+  --c-bay: #34373d;
+  --flow: #7fdcff;
+  --display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); }
+[hidden] { display: none !important; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+.wrap {
+  max-width: 1120px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- masthead */
+.masthead { padding-block: 28px 18px; display: grid; gap: 14px; }
+.brandrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.stamp {
+  display: inline-block; font-family: var(--mono); font-weight: 500; font-size: 11px;
+  letter-spacing: .24em; text-transform: uppercase; color: var(--accent-ink);
+  border: 1.5px solid var(--accent); padding: 5px 9px 4px; transform: rotate(-2deg);
+}
+.ig { font-family: var(--mono); font-size: 13px; color: var(--muted); text-decoration: none; display: inline-flex; gap: 8px; align-items: baseline; }
+.ig b { color: var(--fg); font-weight: 500; }
+.ig:hover b { text-decoration: underline; text-underline-offset: 3px; }
+h1 {
+  font-family: var(--display); font-stretch: 125%; font-weight: 800;
+  font-size: clamp(40px, 8.4vw, 92px); line-height: .92; letter-spacing: -.01em;
+  margin: 6px 0 0; text-wrap: balance;
+}
+h1 .scale { color: var(--muted); font-weight: 500; }
+.lede { max-width: 62ch; color: var(--muted); font-size: 16px; margin: 0; }
+.status { font-family: var(--mono); font-size: 12px; color: var(--faint); letter-spacing: .04em; margin: 0; }
+
+/* ---------- model bay */
+.bay { border-block: 1px solid var(--line); }
+.viewer { position: relative; height: clamp(360px, 64vh, 720px); background: var(--bg); overflow: hidden; }
+.viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.viewer canvas:active { cursor: grabbing; }
+.loading {
+  position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+  font-family: var(--mono); font-size: 13px; color: var(--muted); padding-inline: 24px;
+}
+.hud {
+  position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); bottom: 14px;
+  max-width: calc(100% - 32px); display: grid; gap: 2px; pointer-events: none;
+  font-family: var(--mono); font-size: 12px;
+}
+.hud b { font-weight: 500; color: var(--fg); letter-spacing: .06em; text-transform: uppercase; }
+.hud span { color: var(--muted); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 12px; }
+.toolbar button {
+  font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--fg); background: var(--bg); border: 1px solid var(--line2); border-radius: 2px;
+  padding: 8px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+}
+.toolbar button:hover { border-color: var(--muted); }
+.toolbar button[aria-pressed]::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--faint);
+}
+.toolbar button[aria-pressed="true"] { border-color: var(--accent); }
+.toolbar button[aria-pressed="true"]::before { background: var(--accent-ink); border-color: var(--accent-ink); }
+.hint { font-family: var(--mono); font-size: 12px; color: var(--faint); margin-left: auto; }
+
+/* ---------- key figures */
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 26px 8px; }
+.fig { padding: 4px 18px 4px 0; border-left: 1px solid var(--line2); padding-left: 16px; display: grid; gap: 4px; }
+.fig:first-child { border-left: 0; padding-left: 0; }
+.fig .k { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.fig .v { font-family: var(--display); font-stretch: 112%; font-weight: 700; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.fig .v small { font-family: var(--mono); font-weight: 400; font-size: 14px; color: var(--muted); margin-left: 4px; }
+.fig .s { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+
+/* ---------- airflow tag */
+.flowtag {
+  position: absolute; top: 12px; left: max(16px, env(safe-area-inset-left, 0px));
+  display: flex; align-items: center; gap: 8px; pointer-events: none;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--flow);
+}
+.flowtag::before { content: ""; width: 18px; height: 2px; background: linear-gradient(90deg, transparent, var(--flow)); }
+
+/* ---------- section nav */
+.secnav {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; border-block: 1px solid var(--line);
+  background: rgba(0, 0, 0, .86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.secnav-in { position: relative; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-block: 10px; }
+.secnav-in::-webkit-scrollbar { display: none; }
+.secnav a {
+  flex: none; font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted); text-decoration: none; padding: 7px 12px; border: 1px solid var(--line2); border-radius: 999px;
+  transition: color .15s, border-color .15s, background-color .15s;
+}
+.secnav a .no { color: var(--faint); margin-right: 6px; }
+.secnav a:hover { color: var(--fg); border-color: var(--muted); }
+.secnav a[aria-current="location"] { color: var(--fg); border-color: var(--accent); background: rgba(208, 20, 44, .14); }
+.secnav a[aria-current="location"] .no { color: var(--accent-ink); }
+
+/* ---------- data sheet */
+.sheet { padding-block: 0 16px; }
+.sec {
+  display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 16px 44px;
+  padding-block: 38px 42px; border-top: 1px solid var(--line); scroll-margin-top: 56px;
+}
+.sec:first-child { border-top: 0; }
+.sec-h { position: sticky; top: 80px; align-self: start; display: grid; gap: 8px; justify-items: start; }
+.sec-h .no { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; color: var(--accent-ink); }
+h2 {
+  font-family: var(--display); font-stretch: 125%; font-weight: 700; font-size: 17px; line-height: 1.25;
+  letter-spacing: .06em; text-transform: uppercase; margin: 0; color: var(--fg);
+}
+.tag {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--muted);
+  border: 1px solid var(--line2); border-radius: 999px; padding: 2px 9px;
+}
+.sec-b { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; }
+
+.items { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 0 32px; }
+.items.c2 { --cols: 2; }
+.items.c4 { --cols: 4; }
+.item.span2 { grid-column: span 2; }
+.item { border-top: 1px solid var(--line2); padding: 14px 0 16px; display: grid; gap: 5px; align-content: start; min-width: 0; }
+.item.wide { grid-column: 1 / -1; }
+.item .k { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.item .v {
+  font-family: var(--display); font-stretch: 106%; font-weight: 700; font-size: 22px; line-height: 1.2;
+  font-variant-numeric: tabular-nums; color: var(--fg); overflow-wrap: anywhere;
+}
+.item .v small { font-family: var(--mono); font-weight: 400; font-size: 13px; letter-spacing: 0; color: var(--muted); margin-left: 4px; }
+.item .d { font-size: 14px; line-height: 1.5; color: var(--muted); }
+.n { font-family: var(--mono); font-size: .95em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { color: var(--muted); font-size: 13.5px; margin: 0; max-width: 70ch; padding-left: 12px; border-left: 2px solid var(--line2); }
+
+.panel { border: 1px solid var(--line2); border-radius: 4px; padding: 18px; background: #060708; min-width: 0; }
+.panel-h { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+.panel .items { margin-top: 4px; }
+
+/* front view of the centre body, seen from the nose */
+.frontview { margin: 0; display: grid; gap: 14px; }
+.frontview .svgbox { overflow-x: auto; }
+.frontview svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.frontview figcaption p { margin: 0 0 8px; }
+.frontview figcaption p:not(.panel-h) { font-size: 14.5px; }
+.frontview figcaption p.d { color: var(--muted); font-size: 13.5px; margin: 0; }
+.fv-body { fill: #2a2e34; stroke: #4a4f57; stroke-width: 0.8; }
+.fv-fan { fill: rgba(195, 18, 42, .16); }
+.fv-blade { fill: none; stroke: rgba(255, 120, 135, .55); stroke-width: 1.3; stroke-linecap: round; }
+.fv-edf { fill: none; stroke: var(--c-edf); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.fv-hub { fill: #111214; stroke: var(--muted); stroke-width: 0.8; }
+.fv-arc { fill: none; stroke: var(--accent-ink); stroke-width: 2.4; stroke-linecap: round; }
+.fv-head { fill: var(--accent-ink); }
+.fv-rot { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .08em; fill: var(--fg); }
+.fv-dim { font-family: var(--mono); font-size: 10px; fill: var(--muted); }
+.fv-axis { fill: none; stroke: var(--faint); stroke-width: 1; stroke-dasharray: 2 3; }
+.fv-lead { fill: none; stroke: var(--faint); stroke-width: 1; }
+.fv-z0 { fill: none; stroke: var(--faint); stroke-width: 1; stroke-dasharray: 1 3; }
+.fv-dimline { fill: none; stroke: var(--muted); stroke-width: 1; }
+
+/* air path */
+.steps { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; }
+.steps li { counter-increment: s; position: relative; padding: 1px 0 14px 36px; font-size: 14.5px; line-height: 1.5; }
+.steps li:last-child { padding-bottom: 0; }
+.steps li::before {
+  content: counter(s); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-family: var(--mono); font-size: 11px; color: var(--accent-ink);
+  border: 1px solid var(--accent); background: var(--bg); z-index: 1;
+}
+.steps li::after { content: ""; position: absolute; left: 11px; top: 22px; bottom: 0; width: 1px; background: var(--line2); }
+.steps li:last-child::after { display: none; }
+
+/* bars */
+.bars { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+.bars li { display: grid; grid-template-columns: minmax(120px, 36%) minmax(0, 1fr) 64px; align-items: center; gap: 12px; font-size: 14px; }
+.bars .lbl { color: var(--muted); }
+.bars .track { height: 8px; background: var(--line); position: relative; border-radius: 1px; }
+.bars .fill { position: absolute; inset: 0 auto 0 0; border-radius: 1px; }
+.bars .val { font-family: var(--mono); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+.bars--gap .track { height: 6px; }
+.bars--gap .fill { background: #8d939c; }
+.total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line2); }
+.total span { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.total b { font-family: var(--display); font-stretch: 112%; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* station map */
+.station { margin: 0; min-width: 0; }
+.station figcaption { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.station .svgbox { overflow-x: auto; }
+.station svg { display: block; width: 100%; height: auto; min-width: 600px; }
+.st-plan { fill: #1a1d21; stroke: #5b6068; stroke-width: 1; }
+.st-surf { fill: #2a2e34; stroke: #5b6068; stroke-width: .8; }
+.st-joint { fill: none; stroke: #4a4f57; stroke-width: 1; stroke-dasharray: 3 3; }
+.st-spar { fill: none; stroke: #7d838c; stroke-linecap: round; }
+.st-bay { fill: var(--c-bay); }
+.st-bat { fill: var(--c-battery); }
+.st-fc { fill: var(--c-avionics); }
+.st-gps { fill: #e7e9ec; }
+.st-esc { fill: var(--c-esc); }
+.st-intake { fill: #000; stroke: #5b6068; stroke-width: .8; }
+.st-duct { fill: none; stroke: #6b7078; stroke-width: .8; stroke-dasharray: 2 2; }
+.st-edf { fill: var(--c-edf); }
+.st-tube { fill: #6e2230; }
+.st-tray { fill: #6d6a64; }
+.st-servo { fill: var(--c-servo); }
+.st-gear { fill: var(--c-gear); }
+.st-in-dark { font-family: var(--mono); font-size: 9px; font-weight: 500; fill: #000; }
+.st-cgline { fill: none; stroke: var(--accent-ink); stroke-width: 1; stroke-dasharray: 3 3; }
+.st-mark { fill: none; stroke: var(--fg); stroke-width: 1; stroke-dasharray: 1 3; opacity: .7; }
+.st-cgbg { fill: var(--bg); stroke: var(--accent-ink); stroke-width: 1.2; }
+.st-cg { fill: var(--accent-ink); }
+.st-np { fill: var(--fg); }
+.st-lead { fill: none; stroke: var(--faint); stroke-width: .8; }
+.st-dot { fill: var(--fg); }
+.st-lbl { font-family: var(--mono); font-size: 10px; fill: var(--fg); }
+.st-lbl-cg { font-family: var(--mono); font-size: 10px; fill: var(--accent-ink); }
+.st-tick { fill: none; stroke: var(--faint); stroke-width: 1; }
+.st-scale { font-family: var(--mono); font-size: 9px; fill: var(--faint); }
+
+/* speed envelope */
+.gauge-track { position: relative; height: 12px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.gauge-fill { position: absolute; top: 0; bottom: 0; }
+.gauge-fill.env { left: 24.67%; width: 66.66%; background: linear-gradient(90deg, rgba(54, 200, 255, .25), rgba(54, 200, 255, .85)); }
+.gauge-fill.cruise { left: 40%; width: 13.33%; background: rgba(234, 250, 255, .9); }
+.gauge-scale { position: relative; height: 18px; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: var(--faint); }
+.gauge-scale span { position: absolute; top: 0; transform: translateX(-50%); }
+.gauge-scale span:first-child { transform: none; }
+.gauge-scale .unit { right: 0; left: auto; transform: none; }
+.sw { display: inline-block; width: 10px; height: 10px; margin-right: 8px; vertical-align: -1px; border-radius: 1px; }
+.sw.env { background: rgba(54, 200, 255, .85); }
+.sw.cruise { background: rgba(234, 250, 255, .95); }
+
+/* to-do list */
+ul.todo { margin: 0; padding: 0; list-style: none; display: grid; }
+ul.todo li { border-top: 1px solid var(--line2); padding: 12px 0 12px 26px; position: relative; font-size: 15px; }
+ul.todo li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 10px; height: 10px; border: 1px solid var(--muted); border-radius: 2px; }
+ul.todo li.done::before { background: var(--accent-ink); border-color: var(--accent-ink); }
+ul.todo li.done { color: var(--muted); }
+
+/* follow band */
+.cta { border-top: 1px solid var(--line); background: radial-gradient(120% 160% at 0% 0%, rgba(208, 20, 44, .18), transparent 55%), #050506; }
+.cta-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; padding-block: 36px; }
+.cta p { margin: 0; font-size: 16px; color: var(--muted); max-width: 58ch; }
+.cta p b { color: var(--fg); font-weight: 600; }
+.cta-btn {
+  font-family: var(--mono); font-size: 13px; letter-spacing: .06em; text-decoration: none; white-space: nowrap;
+  color: #fff; background: var(--accent); border-radius: 2px; padding: 12px 18px;
+}
+.cta-btn:hover { background: #e3203a; }
+
+/* ---------- footer */
+footer { border-top: 1px solid var(--line); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 22px 30px; }
+.foot p { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--faint); }
+
+@media (max-width: 1100px) {
+  .items.c4 { --cols: 2; }
+}
+@media (max-width: 860px) {
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+  .fig:nth-child(3) { border-left: 0; padding-left: 0; }
+  .hint { margin-left: 0; width: 100%; }
+  .sec { grid-template-columns: minmax(0, 1fr); padding-block: 30px 34px; }
+  .sec-h { position: static; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+}
+@media (max-width: 560px) {
+  .viewer { height: clamp(300px, 52vh, 440px); }
+  .items, .items.c4 { --cols: 2; gap: 0 18px; }
+  .item .v { font-size: 19px; }
+  .item .d { font-size: 13.5px; }
+  .panel { padding: 14px; }
+  .bars li { grid-template-columns: minmax(0, 1fr) 64px; row-gap: 6px; }
+  .bars .track { grid-column: 1 / -1; order: 3; }
+  .cta-btn { flex: 1 1 100%; text-align: center; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { .stamp { transform: none; } }
+</style>
+</head>
+<body>
+<header class="wrap masthead">
+  <div class="brandrow">
+    <span class="stamp">Top Secret Aero</span>
+    <a class="ig" href="https://www.instagram.com/topsecret.aero/" target="_blank" rel="noopener">Instagram <b>@topsecret.aero</b></a>
+  </div>
+  <h1>B-2 SPIRIT <span class="scale">1:35</span></h1>
+  <p class="lede">A radio-controlled B-2 Spirit at 1:35 scale: a tailless flying wing with two 64&nbsp;mm ducted fans buried in the centre body, top-surface intakes and recessed exhaust trays, drawn from the real aircraft's 3-view and built to fly under 2&nbsp;kg.</p>
+  <p class="status">Design study · Fusion 360 · rev. v5 · internals and fans placed, print split next · not yet printed or flown</p>
+</header>
+
+<section class="bay" aria-label="3D model">
+  <div class="viewer" id="viewer">
+    <canvas id="scene" aria-label="Interactive 3D model of the B-2 Spirit 1:35 RC"></canvas>
+    <div class="loading" id="loading">Loading 3D model…</div>
+    <div class="hud" id="hud" hidden><b id="hud-t"></b><span id="hud-d"></span></div>
+    <div class="flowtag" id="flowtag" hidden>Airflow · modeled, not measured</div>
+  </div>
+  <div class="wrap toolbar" role="toolbar" aria-label="3D view controls">
+    <button id="btn-flow" type="button" aria-pressed="true">Airflow</button>
+    <button id="btn-xray" type="button" aria-pressed="false">X-ray</button>
+    <button id="btn-spin" type="button" aria-pressed="true">Spin fans</button>
+    <button id="btn-deflect" type="button" aria-pressed="false">Drag rudders</button>
+    <button id="btn-rotate" type="button" aria-pressed="true">Auto-rotate</button>
+    <button id="btn-reset" type="button">Reset view</button>
+    <span class="hint">Drag to orbit · scroll or pinch to zoom · point at a part for its name</span>
+  </div>
+</section>
+
+<section class="wrap figures" aria-label="Key figures">
+  <div class="fig"><span class="k">Span</span><span class="v">1471<small>mm</small></span><span class="s">1:35 of 172 ft, tips clipped</span></div>
+  <div class="fig"><span class="k">Length</span><span class="v">605<small>mm</small></span><span class="s">nose to outer aft point</span></div>
+  <div class="fig"><span class="k">All-up weight</span><span class="v">≈1865<small>g</small></span><span class="s">CAD estimate, 6S 2200 mAh</span></div>
+  <div class="fig"><span class="k">Static margin</span><span class="v">8.2<small>% MAC</small></span><span class="s">CG 259.5 mm, NP 287.7 mm</span></div>
+</section>
+
+<nav class="secnav" aria-label="Spec sheet sections">
+  <div class="wrap secnav-in">
+    <a href="#overview"><span class="no">01</span>Overview</a>
+    <a href="#planform"><span class="no">02</span>Planform</a>
+    <a href="#propulsion"><span class="no">03</span>Propulsion</a>
+    <a href="#mass"><span class="no">04</span>Mass &amp; balance</a>
+    <a href="#performance"><span class="no">05</span>Performance</a>
+    <a href="#aero"><span class="no">06</span>Aerodynamics</a>
+    <a href="#controls"><span class="no">07</span>Controls</a>
+    <a href="#airframe"><span class="no">08</span>Airframe</a>
+    <a href="#verification"><span class="no">09</span>CAD check</a>
+    <a href="#next"><span class="no">10</span>Next steps</a>
+  </div>
+</nav>
+
+<main class="wrap sheet">
+  <section class="sec" id="overview" aria-labelledby="h-overview">
+    <header class="sec-h"><span class="no">01</span><h2 id="h-overview">Overview</h2></header>
+    <div class="sec-b">
+      <div class="items c4">
+        <div class="item span2"><span class="k">Type</span><span class="v">Tailless flying wing</span><span class="d">No fin and no tail: the deep centre body and the washout trim it in pitch, and split drag rudders under ArduPilot give yaw.</span></div>
+        <div class="item span2"><span class="k">Layout</span><span class="v">Blended body, buried fans</span><span class="d">Cockpit ridge on the centreline, one nacelle hump per fan, serrated top-surface intakes and recessed exhaust trays.</span></div>
+        <div class="item"><span class="k">Scale</span><span class="v">1:35</span><span class="d">From the real span of <span class="n">172 ft</span> (<span class="n">52.4 m</span>)</span></div>
+        <div class="item"><span class="k">Power</span><span class="v">2 × 64 mm EDF</span><span class="d">12-blade fans on 6S</span></div>
+        <div class="item"><span class="k">Take-off / landing</span><span class="v">Fixed tricycle</span><span class="d">Runway operation with a steerable nose wheel</span></div>
+        <div class="item"><span class="k">Status</span><span class="v">Design study</span><span class="d">Outer shape, ducts, controls and internals done in Fusion 360. Not yet split for printing, printed or flown.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="planform" aria-labelledby="h-planform">
+    <header class="sec-h"><span class="no">02</span><h2 id="h-planform">Planform</h2></header>
+    <div class="sec-b">
+      <div class="items">
+        <div class="item"><span class="k">Span</span><span class="v">1471<small>mm</small></span><span class="d">1500 mm at true scale; the pointed tips are clipped at a <span class="n">20 mm</span> chord</span></div>
+        <div class="item"><span class="k">Length</span><span class="v">605<small>mm</small></span><span class="d">Root chord <span class="n">579 mm</span> at the beaver-tail tip</span></div>
+        <div class="item"><span class="k">Wing area</span><span class="v">39.2<small>dm²</small></span><span class="d">Aspect ratio <span class="n">5.53</span></span></div>
+        <div class="item"><span class="k">Mean aero chord</span><span class="v">346<small>mm</small></span><span class="d">At <span class="n">257 mm</span> span, leading edge at <span class="n">180 mm</span></span></div>
+        <div class="item"><span class="k">Leading-edge sweep</span><span class="v">35°</span><span class="d">Every edge of the planform runs at ±35°</span></div>
+        <div class="item"><span class="k">Outer panel chord</span><span class="v">159<small>mm</small></span><span class="d">Constant from the outer notch to the outer aft point</span></div>
+      </div>
+      <p class="note">The often-quoted 33° sweep does not fit the official span, length and area together. Measured from a 3-view and fitted with every edge at ±35°, the planform gives a <span class="n">69.4 ft</span> length and <span class="n">5,150 ft²</span> area against the official <span class="n">69 ft</span> and <span class="n">5,140 ft²</span>.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="propulsion" aria-labelledby="h-propulsion">
+    <header class="sec-h"><span class="no">03</span><h2 id="h-propulsion">Propulsion &amp; airflow</h2></header>
+    <div class="sec-b">
+      <div class="items c4">
+        <div class="item"><span class="k">Fans</span><span class="v">2 × 64 mm</span><span class="d">12-blade, counter-rotating pair, about <span class="n">1.5 kg</span> static thrust each on the bench</span></div>
+        <div class="item"><span class="k">Installed thrust</span><span class="v">≈ 25<small>N</small></span><span class="d">Thrust to weight <span class="n">1.38</span>, after inlet and nozzle losses</span></div>
+        <div class="item"><span class="k">Battery</span><span class="v">6S 2200<small>mAh</small></span><span class="d">60C LiPo, <span class="n">107 × 48 × 35 mm</span>, <span class="n">345 g</span>, lying across the nose bay</span></div>
+        <div class="item"><span class="k">ESC</span><span class="v">2 × 70 A</span><span class="d">On separate throttle outputs, so differential thrust can be added in software</span></div>
+      </div>
+      <figure class="panel frontview">
+        <div class="svgbox"><svg viewBox="0 0 760 200" role="img" aria-labelledby="fv-t">
+<title id="fv-t">Front view of the centre body: two 64 mm fans under the nacelle humps either side of the cockpit ridge. Seen from the front the right fan turns anticlockwise and the left fan clockwise.</title>
+<defs><linearGradient id="fvFadeG" gradientUnits="userSpaceOnUse" x1="35" y1="0" x2="725" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.12" stop-color="#fff"/><stop offset="0.88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="fvFade"><rect width="760" height="200" fill="url(#fvFadeG)"/></mask></defs>
+<path class="fv-axis" d="M380 20 L380 192"/>
+<text class="fv-dim" x="380" y="14" text-anchor="middle">CL</text>
+<g mask="url(#fvFade)"><path class="fv-body" d="M725 80.8 L722.1 80.7 L719.2 80.7 L716.4 80.6 L713.5 80.6 L710.6 80.5 L707.8 80.4 L704.9 80.4 L702 80.3 L699.1 80.2 L696.2 80.2 L693.4 80.1 L690.5 80 L687.6 79.9 L684.8 79.9 L681.9 79.8 L679 79.7 L676.1 79.6 L673.2 79.6 L670.4 79.5 L667.5 79.4 L664.6 79.3 L661.8 79.2 L658.9 79.2 L656 79.1 L653.1 79 L650.2 78.9 L647.4 78.8 L644.5 78.7 L641.6 78.6 L638.8 78.5 L635.9 78.4 L633 78.3 L630.1 78.2 L627.2 78.1 L624.4 78 L621.5 77.9 L618.6 77.8 L615.8 77.7 L612.9 77.6 L610 77.5 L607.1 77.4 L604.2 77.3 L601.4 77.2 L598.5 77.1 L595.6 77 L592.8 76.9 L589.9 76.8 L587 76.6 L584.1 76.5 L581.2 76.4 L578.4 76.3 L575.5 76.2 L572.6 76.1 L569.8 75.9 L566.9 75.2 L564 71.2 L561.1 64.7 L558.2 57 L555.4 50 L552.5 45.2 L549.6 43.8 L546.8 43.7 L543.9 43.6 L541 43.5 L538.1 43.4 L535.2 43.3 L532.4 43.2 L529.5 43.1 L526.6 43.1 L523.8 43.2 L520.9 43.4 L518 43.4 L515.1 43.3 L512.2 43.1 L509.4 42.7 L506.5 42.4 L503.6 42.1 L500.8 41.9 L497.9 41.7 L495 41.6 L492.1 41.5 L489.2 41.5 L486.4 41.4 L483.5 41.3 L480.6 41.3 L477.8 43.8 L474.9 49.3 L472 56.4 L469.1 63.4 L466.2 68.3 L463.4 70.3 L460.5 70.1 L457.6 69.9 L454.8 69.7 L451.9 69.5 L449 69.3 L446.1 69.1 L443.2 68.9 L440.4 68.3 L437.5 67.1 L434.6 65.3 L431.8 63 L428.9 60.2 L426 57.1 L423.1 53.9 L420.2 50.6 L417.4 47.5 L414.5 44.8 L411.6 42.3 L408.8 40.4 L405.9 39.2 L403 38.7 L400.1 38.7 L397.2 38.8 L394.4 38.8 L391.5 38.8 L388.6 38.9 L385.8 39 L382.9 39 L380 39.1 L377.1 39 L374.2 39 L371.4 38.9 L368.5 38.8 L365.6 38.8 L362.8 38.8 L359.9 38.7 L357 38.7 L354.1 39.2 L351.2 40.4 L348.4 42.3 L345.5 44.8 L342.6 47.5 L339.8 50.6 L336.9 53.9 L334 57.1 L331.1 60.2 L328.2 63 L325.4 65.3 L322.5 67.1 L319.6 68.3 L316.8 68.9 L313.9 69.1 L311 69.3 L308.1 69.5 L305.2 69.7 L302.4 69.9 L299.5 70.1 L296.6 70.3 L293.8 68.3 L290.9 63.4 L288 56.4 L285.1 49.3 L282.2 43.8 L279.4 41.3 L276.5 41.3 L273.6 41.4 L270.8 41.5 L267.9 41.5 L265 41.6 L262.1 41.7 L259.2 41.9 L256.4 42.1 L253.5 42.4 L250.6 42.7 L247.8 43.1 L244.9 43.3 L242 43.4 L239.1 43.4 L236.2 43.2 L233.4 43.1 L230.5 43.1 L227.6 43.2 L224.8 43.3 L221.9 43.4 L219 43.5 L216.1 43.6 L213.2 43.7 L210.4 43.8 L207.5 45.2 L204.6 50 L201.8 57 L198.9 64.7 L196 71.2 L193.1 75.2 L190.3 75.9 L187.4 76.1 L184.5 76.2 L181.6 76.3 L178.8 76.4 L175.9 76.5 L173 76.6 L170.1 76.8 L167.3 76.9 L164.4 77 L161.5 77.1 L158.6 77.2 L155.8 77.3 L152.9 77.4 L150 77.5 L147.1 77.6 L144.3 77.7 L141.4 77.8 L138.5 77.9 L135.6 78 L132.8 78.1 L129.9 78.2 L127 78.3 L124.1 78.4 L121.2 78.5 L118.4 78.6 L115.5 78.7 L112.6 78.8 L109.8 78.9 L106.9 79 L104 79.1 L101.1 79.2 L98.2 79.2 L95.4 79.3 L92.5 79.4 L89.6 79.5 L86.8 79.6 L83.9 79.6 L81 79.7 L78.1 79.8 L75.2 79.9 L72.4 79.9 L69.5 80 L66.6 80.1 L63.8 80.2 L60.9 80.2 L58 80.3 L55.1 80.4 L52.2 80.4 L49.4 80.5 L46.5 80.6 L43.6 80.6 L40.8 80.7 L37.9 80.7 L35 80.8 L35 110.5 L37.9 110.8 L40.8 111 L43.6 111.2 L46.5 111.5 L49.4 111.7 L52.2 112 L55.1 112.3 L58 112.5 L60.9 112.8 L63.8 113 L66.6 113.3 L69.5 113.6 L72.4 113.9 L75.2 114.1 L78.1 114.4 L81 114.7 L83.9 115 L86.8 115.3 L89.6 115.6 L92.5 115.9 L95.4 116.2 L98.2 116.5 L101.1 116.8 L104 117.2 L106.9 117.5 L109.8 117.8 L112.6 118.1 L115.5 118.5 L118.4 118.8 L121.2 119.2 L124.1 119.5 L127 119.9 L129.9 120.3 L132.8 120.7 L135.6 121 L138.5 121.4 L141.4 121.8 L144.3 122.2 L147.1 122.6 L150 123.1 L152.9 123.5 L155.8 124 L158.6 124.4 L161.5 124.9 L164.4 125.4 L167.3 125.8 L170.1 126.2 L173 126.6 L175.9 127.1 L178.8 127.5 L181.6 127.9 L184.5 128.3 L187.4 128.7 L190.3 129.1 L193.1 129.4 L196 129.8 L198.9 130.2 L201.8 130.6 L204.6 130.9 L207.5 131.3 L210.4 131.7 L213.2 132 L216.1 132.4 L219 132.7 L221.9 133.1 L224.8 133.4 L227.6 133.7 L230.5 134 L233.4 134.4 L236.2 134.7 L239.1 135 L242 135.3 L244.9 135.5 L247.8 135.8 L250.6 136 L253.5 136.2 L256.4 136.4 L259.2 136.5 L262.1 136.7 L265 136.9 L267.9 137 L270.8 137.1 L273.6 137.3 L276.5 137.4 L279.4 137.5 L282.2 137.6 L285.1 137.8 L288 137.9 L290.9 138.1 L293.8 138.2 L296.6 138.4 L299.5 138.5 L302.4 138.7 L305.2 138.8 L308.1 139 L311 139.2 L313.9 139.4 L316.8 139.5 L319.6 139.7 L322.5 139.9 L325.4 140 L328.2 140.2 L331.1 140.4 L334 140.6 L336.9 140.8 L339.8 140.9 L342.6 141.1 L345.5 141.3 L348.4 141.4 L351.2 141.5 L354.1 141.7 L357 141.8 L359.9 141.9 L362.8 141.9 L365.6 142 L368.5 142 L371.4 142.1 L374.2 142.1 L377.1 142.1 L380 142.2 L382.9 142.1 L385.8 142.1 L388.6 142.1 L391.5 142 L394.4 142 L397.2 141.9 L400.1 141.9 L403 141.8 L405.9 141.7 L408.8 141.5 L411.6 141.4 L414.5 141.3 L417.4 141.1 L420.2 140.9 L423.1 140.8 L426 140.6 L428.9 140.4 L431.8 140.2 L434.6 140 L437.5 139.9 L440.4 139.7 L443.2 139.5 L446.1 139.4 L449 139.2 L451.9 139 L454.8 138.8 L457.6 138.7 L460.5 138.5 L463.4 138.4 L466.2 138.2 L469.1 138.1 L472 137.9 L474.9 137.8 L477.8 137.6 L480.6 137.5 L483.5 137.4 L486.4 137.3 L489.2 137.1 L492.1 137 L495 136.9 L497.9 136.7 L500.8 136.5 L503.6 136.4 L506.5 136.2 L509.4 136 L512.2 135.8 L515.1 135.5 L518 135.3 L520.9 135 L523.8 134.7 L526.6 134.4 L529.5 134 L532.4 133.7 L535.2 133.4 L538.1 133.1 L541 132.7 L543.9 132.4 L546.8 132 L549.6 131.7 L552.5 131.3 L555.4 130.9 L558.2 130.6 L561.1 130.2 L564 129.8 L566.9 129.4 L569.8 129.1 L572.6 128.7 L575.5 128.3 L578.4 127.9 L581.2 127.5 L584.1 127.1 L587 126.6 L589.9 126.2 L592.8 125.8 L595.6 125.4 L598.5 124.9 L601.4 124.4 L604.2 124 L607.1 123.5 L610 123.1 L612.9 122.6 L615.8 122.2 L618.6 121.8 L621.5 121.4 L624.4 121 L627.2 120.7 L630.1 120.3 L633 119.9 L635.9 119.5 L638.8 119.2 L641.6 118.8 L644.5 118.5 L647.4 118.1 L650.2 117.8 L653.1 117.5 L656 117.2 L658.9 116.8 L661.8 116.5 L664.6 116.2 L667.5 115.9 L670.4 115.6 L673.2 115.3 L676.1 115 L679 114.7 L681.9 114.4 L684.8 114.1 L687.6 113.9 L690.5 113.6 L693.4 113.3 L696.2 113 L699.1 112.8 L702 112.5 L704.9 112.3 L707.8 112 L710.6 111.7 L713.5 111.5 L716.4 111.2 L719.2 111 L722.1 110.8 L725 110.5 Z"/></g>
+<circle class="fv-fan" cx="244.3" cy="88.5" r="36.8"/>
+<path class="fv-blade" d="M263.3 88.5 Q272.9 85.7 278.7 77.9"/>
+<path class="fv-blade" d="M260.7 98 Q270.5 100.3 279.4 96.5"/>
+<path class="fv-blade" d="M253.8 105 Q261.1 111.9 270.7 113"/>
+<path class="fv-blade" d="M244.3 107.5 Q247.2 117.1 254.9 122.9"/>
+<path class="fv-blade" d="M234.8 105 Q232.5 114.7 236.3 123.6"/>
+<path class="fv-blade" d="M227.9 98 Q221 105.3 219.8 114.9"/>
+<path class="fv-blade" d="M225.3 88.5 Q215.7 91.4 209.9 99.2"/>
+<path class="fv-blade" d="M227.9 79 Q218.1 76.7 209.2 80.5"/>
+<path class="fv-blade" d="M234.8 72.1 Q227.5 65.2 217.9 64.1"/>
+<path class="fv-blade" d="M244.3 69.6 Q241.4 59.9 233.7 54.1"/>
+<path class="fv-blade" d="M253.8 72.1 Q256.1 62.3 252.3 53.4"/>
+<path class="fv-blade" d="M260.7 79 Q267.6 71.7 268.8 62.1"/>
+<circle class="fv-hub" cx="244.3" cy="88.5" r="17.8"/>
+<circle class="fv-edf" cx="244.3" cy="88.5" r="40.2"/>
+<path class="fv-arc" d="M269.3 76.9 A27.6 27.6 0 0 0 219.3 76.9"/>
+<path class="fv-head" d="M217 81.8 L216.3 73.3 L223.9 76.8 Z"/>
+<text class="fv-rot" x="244.3" y="14" text-anchor="middle">RIGHT FAN</text>
+<text class="fv-dim" x="244.3" y="28" text-anchor="middle">turns anticlockwise</text>
+<path class="fv-lead" d="M244.3 33 L244.3 45.3"/>
+<circle class="fv-fan" cx="515.7" cy="88.5" r="36.8"/>
+<path class="fv-blade" d="M534.7 88.5 Q544.3 91.4 550.1 99.2"/>
+<path class="fv-blade" d="M532.1 98 Q539 105.3 540.2 114.9"/>
+<path class="fv-blade" d="M525.2 105 Q527.5 114.7 523.7 123.6"/>
+<path class="fv-blade" d="M515.7 107.5 Q512.8 117.1 505.1 122.9"/>
+<path class="fv-blade" d="M506.2 105 Q498.9 111.9 489.3 113"/>
+<path class="fv-blade" d="M499.3 98 Q489.5 100.3 480.6 96.5"/>
+<path class="fv-blade" d="M496.7 88.5 Q487.1 85.7 481.3 77.9"/>
+<path class="fv-blade" d="M499.3 79 Q492.4 71.7 491.2 62.1"/>
+<path class="fv-blade" d="M506.2 72.1 Q503.9 62.3 507.7 53.4"/>
+<path class="fv-blade" d="M515.7 69.6 Q518.6 59.9 526.3 54.1"/>
+<path class="fv-blade" d="M525.2 72.1 Q532.5 65.2 542.1 64.1"/>
+<path class="fv-blade" d="M532.1 79 Q541.9 76.7 550.8 80.5"/>
+<circle class="fv-hub" cx="515.7" cy="88.5" r="17.8"/>
+<circle class="fv-edf" cx="515.7" cy="88.5" r="40.2"/>
+<path class="fv-arc" d="M490.7 76.9 A27.6 27.6 0 0 1 540.7 76.9"/>
+<path class="fv-head" d="M543 81.8 L536.1 76.8 L543.7 73.3 Z"/>
+<text class="fv-rot" x="515.7" y="14" text-anchor="middle">LEFT FAN</text>
+<text class="fv-dim" x="515.7" y="28" text-anchor="middle">turns clockwise</text>
+<path class="fv-lead" d="M515.7 33 L515.7 45.3"/>
+<path class="fv-z0" d="M30 96 L730 96"/>
+<text class="fv-dim" x="730" y="91" text-anchor="end">nose height</text>
+<text class="fv-dim" x="388" y="156.2">belly −40 mm</text>
+<text class="fv-dim" x="34" y="121.3">right wing</text>
+<text class="fv-dim" x="726" y="121.3" text-anchor="end">left wing</text>
+<path class="fv-axis" d="M244.3 96.5 L244.3 177 M515.7 96.5 L515.7 177"/>
+<path class="fv-dimline" d="M244.3 172 L515.7 172 M244.3 168 L244.3 176 M515.7 168 L515.7 176"/>
+<text class="fv-dim" x="380" y="189" text-anchor="middle">236 mm between fan axes · Ø64 fans in Ø70 shrouds</text>
+</svg></div>
+        <figcaption>
+          <p class="panel-h">Centre body · seen from the nose</p>
+          <p>The fans sit under the nacelle humps on either side of the cockpit ridge and turn in opposite directions, so their torque cancels. Seen from the front, the right fan (on the left of this view) turns anticlockwise and the left fan clockwise.</p>
+          <p class="d">The deep belly is what makes room for them: it hangs about 40 mm below the nose at this scale, as on the real aircraft, and leaves at least 3.2 mm of wall around each fan bay.</p>
+        </figcaption>
+      </figure>
+      <div class="panel">
+        <p class="panel-h">Air path · each fan</p>
+        <div class="items c2">
+          <div class="item"><span class="k">Intake</span><span class="v">2222<small>mm²</small></span><span class="d">88.5% of the fan swept area</span></div>
+          <div class="item"><span class="k">Nozzle</span><span class="v">2219<small>mm²</small></span><span class="d">Flat <span class="n">76 × 31.5 mm</span> slot, 88% of the fan swept area</span></div>
+        </div>
+        <ol class="steps" aria-label="Air path through each fan">
+          <li>Serrated intake on top of the wing, <span class="n">72 × 33 mm</span>, with a ramp cut into the skin ahead of it</li>
+          <li>S-duct, <span class="n">85 mm</span> long: the ceiling stays level while the floor drops <span class="n">34 mm</span>, lowering the duct centreline <span class="n">18 mm</span> to the fan axis</li>
+          <li>12-blade fan and an 8-vane stator that takes the swirl out</li>
+          <li>Thrust tube from a <span class="n">Ø66 mm</span> circle to the flat nozzle, area shrinking all the way</li>
+          <li>Recessed exhaust tray behind the nozzle; its floor rises to meet the trailing-edge notch</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="mass" aria-labelledby="h-mass">
+    <header class="sec-h"><span class="no">04</span><h2 id="h-mass">Mass &amp; balance</h2><span class="tag">CAD estimate</span></header>
+    <div class="sec-b">
+      <div class="panel">
+        <div class="total"><span>All-up weight</span><b>≈ 1865 g</b></div>
+        <ul class="bars">
+          <li><span class="lbl">Printed airframe</span><span class="track"><span class="fill" style="width:100%;background:var(--c-airframe)"></span></span><span class="val">647 g</span></li>
+          <li><span class="lbl">Battery</span><span class="track"><span class="fill" style="width:53.3%;background:var(--c-battery)"></span></span><span class="val">345 g</span></li>
+          <li><span class="lbl">Fans (2)</span><span class="track"><span class="fill" style="width:41.7%;background:var(--c-edf)"></span></span><span class="val">270 g</span></li>
+          <li><span class="lbl">Wiring, hardware &amp; PETG mounts</span><span class="track"><span class="fill" style="width:29.4%;background:var(--c-wiring)"></span></span><span class="val">190 g</span></li>
+          <li><span class="lbl">Landing gear</span><span class="track"><span class="fill" style="width:17%;background:var(--c-gear)"></span></span><span class="val">110 g</span></li>
+          <li><span class="lbl">ESCs (2)</span><span class="track"><span class="fill" style="width:15.5%;background:var(--c-esc)"></span></span><span class="val">100 g</span></li>
+          <li><span class="lbl">Carbon spars</span><span class="track"><span class="fill" style="width:12.4%;background:var(--c-carbon);outline:1px solid var(--faint)"></span></span><span class="val">80 g</span></li>
+          <li><span class="lbl">Servos (7)</span><span class="track"><span class="fill" style="width:9.7%;background:var(--c-servo)"></span></span><span class="val">63 g</span></li>
+          <li><span class="lbl">Flight controller, receiver, GPS</span><span class="track"><span class="fill" style="width:9.3%;background:var(--c-avionics)"></span></span><span class="val">60 g</span></li>
+        </ul>
+      </div>
+      <div class="items">
+        <div class="item"><span class="k">Center of gravity</span><span class="v">259.5<small>mm</small></span><span class="d">Behind the nose tip, on the centreline</span></div>
+        <div class="item"><span class="k">Neutral point</span><span class="v">287.7<small>mm</small></span><span class="d">From a vortex-lattice model checked against a published B-2 analysis</span></div>
+        <div class="item"><span class="k">Static margin</span><span class="v">8.2%<small>MAC</small></span><span class="d">About <span class="n">7%</span> was the design target</span></div>
+      </div>
+      <figure class="station">
+        <figcaption>Station map · mm from the nose tip</figcaption>
+        <div class="svgbox"><svg viewBox="0 0 760 312" role="img" aria-labelledby="st-t"><title id="st-t">Top view station map, nose up: battery 85 to 133 mm from the nose tip, avionics bay 150 to 268, ESCs 182 to 252, fans 255 to 320, thrust tubes to the nozzles at 436, exhaust trays to the trailing edge; centre of gravity 259.5, neutral point 287.7, main gear 288.</title>
+<path class="st-plan" d="M400 26 L734.7 260.4 L734.7 269.5 L689.5 301.2 L576.2 221.9 L492.6 280.4 L452.7 252.5 L400 289.4 L347.3 252.5 L307.4 280.4 L223.8 221.9 L110.5 301.2 L65.3 269.5 L65.3 260.4 Z"/>
+<path class="st-surf" d="M576.7 204.1 L623.2 236.6 L623.2 254.8 L576.7 222.2 Z"/>
+<path class="st-surf" d="M223.3 204.1 L176.8 236.6 L176.8 254.8 L223.3 222.2 Z"/>
+<path class="st-surf" d="M623.6 234.8 L675.7 271.3 L675.7 291.6 L623.6 255.1 Z"/>
+<path class="st-surf" d="M176.4 234.8 L124.3 271.3 L124.3 291.6 L176.4 255.1 Z"/>
+<path class="st-joint" d="M576.2 149.4 L576.2 221.9 M223.8 149.4 L223.8 221.9"/>
+<path class="st-spar" stroke-width="3.6" d="M338.8 90.6 L461.2 90.6"/>
+<path class="st-spar" stroke-width="3.6" d="M461.2 90.6 L700.3 258"/>
+<path class="st-spar" stroke-width="2.7" d="M479.6 128.9 L682.1 270.6"/>
+<path class="st-spar" stroke-width="3.6" d="M338.8 90.6 L99.7 258"/>
+<path class="st-spar" stroke-width="2.7" d="M320.4 128.9 L117.9 270.6"/>
+<rect class="st-bay" x="382.7" y="94.2" width="34.6" height="53.7"/>
+<rect class="st-fc" x="391.8" y="110.2" width="16.4" height="24.6"/>
+<rect class="st-fc" x="395.4" y="137.5" width="9.1" height="9.1"/>
+<rect class="st-gps" x="394.3" y="98.8" width="11.4" height="11.4"/>
+<rect class="st-bat" x="375.7" y="64.7" width="48.7" height="21.8"/>
+<text class="st-in-dark" x="400" y="78.8" text-anchor="middle">6S</text>
+<rect class="st-esc" x="420.9" y="108.8" width="14.6" height="31.9"/>
+<rect class="st-intake" x="437.8" y="87.4" width="31.9" height="15.9"/>
+<path class="st-duct" d="M470.1 103.4 L469.8 110.2 L469.6 117 L469.4 123.8 L469 130.7 L468.8 137.5 L468.7 142 L438.7 142 L438.6 137.5 L438.3 130.7 L438 123.8 L437.8 117 L437.5 110.2 L437.3 103.4 Z"/>
+<rect class="st-edf" x="437.8" y="142" width="31.9" height="29.6"/>
+<path class="st-tube" d="M468.7 171.6 L469.6 183 L470.5 194.3 L471 205.7 L471 214.8 L471 224.4 L436.4 224.4 L436.4 214.8 L436.4 205.7 L436.9 194.3 L437.8 183 L438.7 171.6 Z"/>
+<path class="st-tray" d="M430.9 224.4 L476.4 224.4 L476.4 269.1 L452.7 252.5 L430.9 267.8 Z"/>
+<rect class="st-servo" x="596.8" y="197.1" width="7.6" height="10.7"/>
+<rect class="st-servo" x="632.8" y="222.6" width="7.6" height="10.7"/>
+<rect class="st-servo" x="657.8" y="240.3" width="7.6" height="10.7"/>
+<rect class="st-esc" x="364.5" y="108.8" width="14.6" height="31.9"/>
+<rect class="st-intake" x="330.4" y="87.4" width="31.9" height="15.9"/>
+<path class="st-duct" d="M329.9 103.4 L330.2 110.2 L330.4 117 L330.6 123.8 L331 130.7 L331.2 137.5 L331.3 142 L361.3 142 L361.4 137.5 L361.7 130.7 L362 123.8 L362.2 117 L362.5 110.2 L362.7 103.4 Z"/>
+<rect class="st-edf" x="330.4" y="142" width="31.9" height="29.6"/>
+<path class="st-tube" d="M331.3 171.6 L330.4 183 L329.5 194.3 L329 205.7 L329 214.8 L329 224.4 L363.6 224.4 L363.6 214.8 L363.6 205.7 L363.1 194.3 L362.2 183 L361.3 171.6 Z"/>
+<path class="st-tray" d="M369.1 224.4 L323.6 224.4 L323.6 269.1 L347.3 252.5 L369.1 267.8 Z"/>
+<rect class="st-servo" x="195.5" y="197.1" width="7.6" height="10.7"/>
+<rect class="st-servo" x="159.6" y="222.6" width="7.6" height="10.7"/>
+<rect class="st-servo" x="134.6" y="240.3" width="7.6" height="10.7"/>
+<rect class="st-gear" x="474.6" y="146.8" width="7.3" height="20.5"/>
+<rect class="st-gear" x="318.1" y="146.8" width="7.3" height="20.5"/>
+<rect class="st-gear" x="396.8" y="37.4" width="6.4" height="18.2"/>
+<path class="st-mark" d="M400 156.9 L213.1 156.9"/>
+<path class="st-cgline" d="M400 144.1 L231.4 144.1"/>
+<path class="st-np" d="M400 151.9 L405 156.9 L400 161.9 L395 156.9 Z"/>
+<circle class="st-cgbg" cx="400" cy="144.1" r="5.5"/>
+<path class="st-cg" d="M400 144.1 L405.5 144.1 A5.5 5.5 0 0 1 400 149.6 Z M400 144.1 L394.5 144.1 A5.5 5.5 0 0 1 400 138.6 Z"/>
+<path class="st-lead" d="M366.8 46.5 L396.8 46.5"/>
+<text class="st-lbl" x="362.8" y="50" text-anchor="end">Nose gear · 45</text>
+<circle class="st-dot" cx="396.8" cy="46.5" r="1.6"/>
+<path class="st-lead" d="M325.2 75.6 L375.7 75.6"/>
+<text class="st-lbl" x="321.2" y="79.1" text-anchor="end">Battery 6S 2200 · 85–133</text>
+<circle class="st-dot" cx="375.7" cy="75.6" r="1.6"/>
+<path class="st-lead" d="M279 107.9 L382.7 107.9"/>
+<text class="st-lbl" x="275" y="111.4" text-anchor="end">Avionics bay · 150–268</text>
+<circle class="st-dot" cx="382.7" cy="107.9" r="1.6"/>
+<path class="st-lead" d="M249.8 128.4 L364.5 128.4"/>
+<text class="st-lbl" x="245.8" y="131.9" text-anchor="end">ESC × 2 · 182–252</text>
+<circle class="st-dot" cx="364.5" cy="128.4" r="1.6"/>
+<text class="st-lbl-cg" x="223.4" y="147.6" text-anchor="end">CG 259.5</text>
+<text class="st-lbl" x="205.1" y="160.4" text-anchor="end">NP 287.7 · margin 8.2%</text>
+<path class="st-lead" d="M502.8 95.2 L469.6 95.2"/>
+<text class="st-lbl" x="506.8" y="98.7">Intake + S-duct · 135–255</text>
+<circle class="st-dot" cx="469.6" cy="95.2" r="1.6"/>
+<path class="st-lead" d="M576.2 146.6 L469.6 146.6"/>
+<text class="st-lbl" x="580.2" y="150.1">Fan × 2 · 255–320</text>
+<circle class="st-dot" cx="469.6" cy="146.6" r="1.6"/>
+<path class="st-lead" d="M598.9 162.5 L481.9 162.5"/>
+<text class="st-lbl" x="602.9" y="166">Main gear · 288</text>
+<circle class="st-dot" cx="481.9" cy="162.5" r="1.6"/>
+<path class="st-lead" d="M628.2 183 L469.6 183"/>
+<text class="st-lbl" x="632.2" y="186.5">Tube · 320–436</text>
+<circle class="st-dot" cx="469.6" cy="183" r="1.6"/>
+<path class="st-lead" d="M576.2 258.9 L476.4 239.8"/>
+<circle class="st-dot" cx="476.4" cy="239.8" r="1.6"/>
+<text class="st-lbl" x="576.2" y="269.9" text-anchor="middle">Tray · 436–534</text>
+<path class="st-lead" d="M223.8 258.9 L195.5 202.4"/>
+<circle class="st-dot" cx="195.5" cy="202.4" r="1.6"/>
+<text class="st-lbl" x="223.8" y="269.9" text-anchor="middle">Wing servos × 6</text>
+<path class="st-tick" d="M30 26 L30 299"/>
+<path class="st-tick" d="M30 26 L36 26"/>
+<text class="st-scale" x="25" y="29" text-anchor="end">0</text>
+<path class="st-tick" d="M30 48.8 L33 48.8"/>
+<path class="st-tick" d="M30 71.5 L36 71.5"/>
+<text class="st-scale" x="25" y="74.5" text-anchor="end">100</text>
+<path class="st-tick" d="M30 94.2 L33 94.2"/>
+<path class="st-tick" d="M30 117 L36 117"/>
+<text class="st-scale" x="25" y="120" text-anchor="end">200</text>
+<path class="st-tick" d="M30 139.8 L33 139.8"/>
+<path class="st-tick" d="M30 162.5 L36 162.5"/>
+<text class="st-scale" x="25" y="165.5" text-anchor="end">300</text>
+<path class="st-tick" d="M30 185.2 L33 185.2"/>
+<path class="st-tick" d="M30 208 L36 208"/>
+<text class="st-scale" x="25" y="211" text-anchor="end">400</text>
+<path class="st-tick" d="M30 230.8 L33 230.8"/>
+<path class="st-tick" d="M30 253.5 L36 253.5"/>
+<text class="st-scale" x="25" y="256.5" text-anchor="end">500</text>
+<path class="st-tick" d="M30 276.2 L33 276.2"/>
+<path class="st-tick" d="M30 299 L36 299"/>
+<text class="st-scale" x="25" y="302" text-anchor="end">600</text>
+</svg></div>
+      </figure>
+      <p class="note">Printed parts are estimated from the CAD surface area (inner duct and bay walls included) at a <span class="n">0.6 mm</span> LW-PLA wall, <span class="n">0.70 g/cm³</span>, plus 35% for ribs. Everything else is placed at its CAD position with catalog mass. The battery had to move back to <span class="n">85 mm</span>: further forward the pointed nose is too thin for the pack's ends.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="performance" aria-labelledby="h-performance">
+    <header class="sec-h"><span class="no">05</span><h2 id="h-performance">Performance</h2><span class="tag">estimated</span></header>
+    <div class="sec-b">
+      <div class="panel">
+        <p class="panel-h">Speed envelope</p>
+        <div class="gauge" role="img" aria-label="Speed envelope: stall about 37 km/h, cruise 60 to 80 km/h, top speed about 137 km/h, on a 0 to 150 km/h scale">
+          <div class="gauge-track"><span class="gauge-fill env"></span><span class="gauge-fill cruise"></span></div>
+          <div class="gauge-scale" aria-hidden="true"><span style="left:0">0</span><span style="left:33.33%">50</span><span style="left:66.66%">100</span><span class="unit">150 km/h</span></div>
+        </div>
+        <div class="items c2">
+          <div class="item"><span class="k"><i class="sw env"></i>Stall to top speed</span><span class="v">37 – 137<small>km/h</small></span></div>
+          <div class="item"><span class="k"><i class="sw cruise"></i>Scale-like cruise</span><span class="v">60 – 80<small>km/h</small></span></div>
+        </div>
+      </div>
+      <div class="items">
+        <div class="item"><span class="k">Wing loading</span><span class="v">47.6<small>g/dm²</small></span></div>
+        <div class="item"><span class="k">Landing approach</span><span class="v">≈ 50<small>km/h</small></span><span class="d">About 1.3 × stall</span></div>
+        <div class="item"><span class="k">Flight time</span><span class="v">3 – 5<small>min</small></span><span class="d">6S 2200 at 500–750 W average</span></div>
+        <div class="item"><span class="k">Best glide ratio</span><span class="v">≈ 12.9</span><span class="d">With the fixed gear in the drag</span></div>
+        <div class="item"><span class="k">Span efficiency</span><span class="v">0.92</span><span class="d">With the final twist</span></div>
+        <div class="item"><span class="k">Stall speed</span><span class="v">≈ 37<small>km/h</small></span><span class="d">At a trimmed CL of 0.7</span></div>
+      </div>
+      <p class="note">Stall and top speed come from simple estimates (CLmax 0.7, CD0 0.019, fan thrust falling with speed). The airflow in the 3D view is drawn from the CAD surfaces with a simple speed model. It shows the flow pattern; it is not wind-tunnel or CFD data. Not flight-tested.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="aero" aria-labelledby="h-aero">
+    <header class="sec-h"><span class="no">06</span><h2 id="h-aero">Aerodynamics</h2></header>
+    <div class="sec-b">
+      <div class="items c2">
+        <div class="item"><span class="k">Centre-body sections</span><span class="v">Cm¼ +0.03 to +0.06</span><span class="d">The deep belly makes the inner sections pitch nose-up on their own, which is how a tailless wing trims.</span></div>
+        <div class="item"><span class="k">Twist</span><span class="v">−2.5° + −3° tip</span><span class="d">Linear washout from the inner aft point, plus an extra −3° on the small tip segment so the tips never stall first.</span></div>
+        <div class="item"><span class="k">Elevon trim</span><span class="v">+11° to −8°</span><span class="d">From CL 0.1 at high speed to CL 0.7 near the stall, close to neutral at CL 0.4</span></div>
+        <div class="item"><span class="k">Stall onset</span><span class="v">Outer notch</span><span class="d">Local lift peaks at the outer trailing-edge notch (<span class="n">1.55 ×</span> the wing average at CL 0.65), ahead of the tips</span></div>
+      </div>
+      <p class="note">Numbers come from a vortex-lattice model fed with the real 3D sections. The model was checked on a rectangular wing and on a published B-2 planform, where its neutral point matched to 0.3% of the mean chord.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="controls" aria-labelledby="h-controls">
+    <header class="sec-h"><span class="no">07</span><h2 id="h-controls">Controls</h2></header>
+    <div class="sec-b">
+      <div class="items c2">
+        <div class="item"><span class="k">Outboard elevon</span><span class="v">40.7<small>cm²</small></span><span class="d">Each side, hinge at 75% chord, on the detachable outer wing</span></div>
+        <div class="item"><span class="k">Split drag rudder</span><span class="v">51.1<small>cm²</small></span><span class="d">Upper and lower halves on their own servos. They open like a clamshell for yaw and also work as elevons. Press <b>Drag rudders</b> above to open them.</span></div>
+        <div class="item"><span class="k">Flight control</span><span class="v">ArduPilot</span><span class="d">Differential spoilers for the drag rudders, a yaw damper, throttle-to-pitch mixing and crow braking for landing</span></div>
+        <div class="item"><span class="k">Fixed surfaces</span><span class="v">Panel lines only</span><span class="d">The beaver tail, the inboard and mid elevons and the tip segment are drawn on the skin but don't move, which saves servos and weight</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="airframe" aria-labelledby="h-airframe">
+    <header class="sec-h"><span class="no">08</span><h2 id="h-airframe">Airframe</h2></header>
+    <div class="sec-b">
+      <div class="items c2">
+        <div class="item wide"><span class="k">Structure</span><span class="v">LW-PLA shell on carbon spars</span><span class="d">Printed centre section and two outer wings. An <span class="n">8 mm</span> carbon tube runs parallel to each leading edge, joined by a cross tube behind the battery bay, with a <span class="n">6 mm</span> rear spar on each side.</span></div>
+        <div class="item"><span class="k">Outer wings</span><span class="v">Detachable</span><span class="d">They split at the outer notch and slide onto the spars, which keeps the centre section <span class="n">775 mm</span> wide for transport.</span></div>
+        <div class="item"><span class="k">Belly hatches</span><span class="v">2</span><span class="d">One under the battery, one under the flight controller</span></div>
+        <div class="item"><span class="k">Wing servos</span><span class="v">8 mm thin</span><span class="d">KST X08 class, lying flat. A standard 9 g servo is 22.5 mm tall and doesn't fit the 15 mm outer wing.</span></div>
+        <div class="item"><span class="k">Landing gear</span><span class="v">Fixed tricycle</span><span class="d"><span class="n">60 mm</span> belly clearance at the mains so the trailing edge clears the ground at 9° rotation, <span class="n">+1.5°</span> nose-up at rest</span></div>
+        <div class="item"><span class="k">Colour scheme</span><span class="v">Charcoal, gold glass</span><span class="d">In the 3D view: satin charcoal skin, gold-tinted canopy, black intakes, tile-grey exhaust trays and white gear legs. The real airframe stays unpainted grey filament to save weight.</span></div>
+        <div class="item"><span class="k">Print bed</span><span class="v">256<small>mm</small></span><span class="d">The split into about 30 printed parts is the next step</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="verification" aria-labelledby="h-verification">
+    <header class="sec-h"><span class="no">09</span><h2 id="h-verification">CAD verification</h2></header>
+    <div class="sec-b">
+      <div class="items c4">
+        <div class="item"><span class="k">Bodies</span><span class="v">40</span><span class="d">In the Fusion 360 model</span></div>
+        <div class="item"><span class="k">Fan bays</span><span class="v">100%</span><span class="d">Inside the skin, with a 0.6 mm wall allowance</span></div>
+        <div class="item span2"><span class="k">Cut volume</span><span class="v">963.5<small>cm³</small></span><span class="d">Bays, spar tunnels and servo pockets removed, matching the sum of their own volumes, so every cavity sits inside the airframe</span></div>
+      </div>
+      <div class="panel">
+        <p class="panel-h">Minimum wall thickness</p>
+        <ul class="bars bars--gap">
+          <li><span class="lbl">S-duct</span><span class="track"><span class="fill" style="width:84%"></span></span><span class="val">4.2 mm</span></li>
+          <li><span class="lbl">Fan bay</span><span class="track"><span class="fill" style="width:64%"></span></span><span class="val">3.2 mm</span></li>
+          <li><span class="lbl">Thrust tube</span><span class="track"><span class="fill" style="width:52%"></span></span><span class="val">2.6 mm</span></li>
+          <li><span class="lbl">Rear spar tunnel</span><span class="track"><span class="fill" style="width:38%"></span></span><span class="val">1.9 mm</span></li>
+          <li><span class="lbl">Front spar tunnel</span><span class="track"><span class="fill" style="width:38%"></span></span><span class="val">1.9 mm</span></li>
+          <li><span class="lbl">Battery bay roof</span><span class="track"><span class="fill" style="width:24%"></span></span><span class="val">1.2 mm</span></li>
+          <li><span class="lbl">Exhaust tray floor</span><span class="track"><span class="fill" style="width:21%"></span></span><span class="val">1.05 mm</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="next" aria-labelledby="h-next">
+    <header class="sec-h"><span class="no">10</span><h2 id="h-next">Next steps</h2></header>
+    <div class="sec-b">
+      <ul class="todo">
+        <li class="done">Outer shape, intakes, S-ducts, nozzles and exhaust trays</li>
+        <li class="done">Elevons, split drag rudders, bays, spars, fans and gear in CAD</li>
+        <li>Split into printed parts for a 256 mm bed, shell each part, add hinges and alignment pins</li>
+        <li>Print fit-test pieces: wing joint, hatch and hinge</li>
+        <li>Weigh the printed parts and re-check the CG</li>
+        <li>ArduPilot ground tests, then taxi and first flight</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<section class="cta" aria-label="Follow the build">
+  <div class="wrap cta-in">
+    <p><b>This airframe hasn't flown yet.</b> Follow the build on Instagram: prints, first taxi tests and the first flight as they happen.</p>
+    <a class="cta-btn" href="https://www.instagram.com/topsecret.aero/" target="_blank" rel="noopener">Follow @topsecret.aero</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span class="stamp">Top Secret Aero</span>
+    <p>B-2 SPIRIT 1:35 · rev. v5 · Nov 2026 · <a href="https://www.instagram.com/topsecret.aero/" target="_blank" rel="noopener">Instagram @topsecret.aero</a></p>
+  </div>
+</footer>
+
+<script>
+// Section nav: highlight the chip of the section in view and keep it scrolled into the chip row.
+(() => {
+  const links = Array.from(document.querySelectorAll('.secnav a'));
+  const row = document.querySelector('.secnav-in');
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  const byId = new Map(links.map(a => [a.hash.slice(1), a]));
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      const a = e.isIntersecting && byId.get(e.target.id);
+      if (!a || a.hasAttribute('aria-current')) continue;
+      links.forEach(l => l.removeAttribute('aria-current'));
+      a.setAttribute('aria-current', 'location');
+      row.scrollTo({ left: a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
+    }
+  }, { rootMargin: '-35% 0px -60% 0px' });
+  document.querySelectorAll('.sheet .sec').forEach(s => io.observe(s));
+})();
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const viewer = document.getElementById('viewer');
+const canvas = document.getElementById('scene');
+const loading = document.getElementById('loading');
+const hud = document.getElementById('hud');
+const hudT = document.getElementById('hud-t');
+const hudD = document.getElementById('hud-d');
+const flowTag = document.getElementById('flowtag');
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function fail(msg) { loading.textContent = msg; loading.hidden = false; }
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+} catch (e) {
+  fail('The 3D view needs WebGL, which is turned off in this browser.');
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(30, 1, 10, 20000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.minDistance = 450;
+controls.maxDistance = 6500;
+controls.autoRotateSpeed = 0.6;
+
+const key = new THREE.DirectionalLight(0xffffff, 2.4);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -900, right: 900, top: 900, bottom: -900, near: 50, far: 5000 });
+key.shadow.camera.updateProjectionMatrix();
+key.shadow.bias = -0.0004;
+key.shadow.normalBias = 1.5;
+scene.add(key, key.target);
+const rim = new THREE.DirectionalLight(0xdfe6ff, 1.9);
+scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x0a0a0a, 0.35));
+
+// Paint: satin charcoal skin, a shade darker on the moving surfaces, gold-tinted canopy glass,
+// black intakes and ducts, tile-grey exhaust trays, red fan rotors, white gear legs.
+// The room environment is kept faint on the skin: at the low grazing angles of a flat wing its Fresnel
+// reflection would otherwise turn the charcoal into silver.
+const skinOpts = { roughness: 0.55, metalness: 0.1, clearcoat: 0.3, clearcoatRoughness: 0.45, envMapIntensity: 0.4 };
+const mat = {
+  skin:    new THREE.MeshPhysicalMaterial({ color: 0x363b44, ...skinOpts }),
+  surf:    new THREE.MeshPhysicalMaterial({ color: 0x2b2f36, ...skinOpts }),
+  hatch:   new THREE.MeshPhysicalMaterial({ color: 0x30343b, ...skinOpts }),
+  win:     new THREE.MeshPhysicalMaterial({ color: 0x8a6524, roughness: 0.1, metalness: 0.95, clearcoat: 1, clearcoatRoughness: 0.05 }),
+  tray:    new THREE.MeshStandardMaterial({ color: 0x8c867b, roughness: 0.85, metalness: 0.05 }),
+  dark:    new THREE.MeshStandardMaterial({ color: 0x050607, roughness: 0.95 }),
+  housing: new THREE.MeshPhysicalMaterial({ color: 0x141518, roughness: 0.35, clearcoat: 0.6 }),
+  rotor:   new THREE.MeshStandardMaterial({ color: 0xc3122a, roughness: 0.3, metalness: 0.6 }),
+  stator:  new THREE.MeshStandardMaterial({ color: 0xb9bdc4, roughness: 0.3, metalness: 0.9 }),
+  battery: new THREE.MeshStandardMaterial({ color: 0xdcae22, roughness: 0.45 }),
+  esc:     new THREE.MeshStandardMaterial({ color: 0x2a6ad0, roughness: 0.4 }),
+  fc:      new THREE.MeshStandardMaterial({ color: 0x2f8f4e, roughness: 0.45 }),
+  gps:     new THREE.MeshStandardMaterial({ color: 0xe7e9ec, roughness: 0.4 }),
+  servo:   new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.5 }),
+  carbon:  new THREE.MeshPhysicalMaterial({ color: 0x1d1f22, roughness: 0.28, clearcoat: 0.9 }),
+  gearleg: new THREE.MeshStandardMaterial({ color: 0xe9eae5, roughness: 0.35, metalness: 0.25 }),
+  wheel:   new THREE.MeshStandardMaterial({ color: 0x161618, roughness: 0.8 }),
+};
+const AIRFRAME = new Set(['skin', 'surf', 'hatch', 'win', 'tray', 'dark']);
+
+function kind(n) {
+  if (n.endsWith('__win')) return 'win';
+  if (n.endsWith('__tray')) return 'tray';
+  if (n.endsWith('__dark')) return 'dark';
+  if (n === 'center' || n.startsWith('outer_')) return 'skin';
+  if (n.startsWith('elevon') || n.startsWith('DR_')) return 'surf';
+  if (n.startsWith('hatch')) return 'hatch';
+  if (n.startsWith('EDF_housing')) return 'housing';
+  if (n.startsWith('EDF_rotor')) return 'rotor';
+  if (n.startsWith('EDF_stator')) return 'stator';
+  if (n === 'battery') return 'battery';
+  if (n.startsWith('esc')) return 'esc';
+  if (n === 'fc' || n === 'rx') return 'fc';
+  if (n === 'gps') return 'gps';
+  if (n.startsWith('srv')) return 'servo';
+  if (n.startsWith('cf_')) return 'carbon';
+  if (n.includes('wheel')) return 'wheel';
+  if (n.startsWith('gear')) return 'gearleg';
+  return 'skin';
+}
+
+const LABEL = {
+  center: ['Centre section', 'Printed LW-PLA: blended body, cockpit ridge and nacelle humps'],
+  outer: ['Outer wing', 'Detachable at the outer notch; slides onto the carbon spars'],
+  win: ['Cockpit glazing', 'Four panes, gold-tinted like the real aircraft'],
+  tray: ['Exhaust tray', 'Recessed trough behind each nozzle'],
+  dark: ['Intake and ducts', 'Ramp, S-duct, fan bay, thrust tube and bays'],
+  elevon: ['Outboard elevon', '40.7 cm², hinge at 75% chord'],
+  DR_up: ['Split drag rudder · upper half', 'Opens upward for yaw; 51.1 cm² per side with the lower half'],
+  DR_lo: ['Split drag rudder · lower half', 'Opens downward for yaw'],
+  hatch_batt: ['Battery hatch', 'Belly hatch under the 6S pack'],
+  hatch_av: ['Avionics hatch', 'Belly hatch under the flight controller'],
+  EDF_housing: ['Fan housing', '64 mm ducted fan unit'],
+  EDF_rotor: ['Fan rotor', '12 blades; the two fans turn in opposite directions'],
+  EDF_stator: ['Stator and motor', '8 straightening vanes, motor hub and tail cone'],
+  battery: ['Battery', '6S 2200 mAh LiPo, 345 g, across the nose bay'],
+  esc: ['ESC', '70 A, one per fan'],
+  fc: ['Flight controller', 'ArduPilot, H743-WING class'],
+  rx: ['Receiver', 'In the avionics bay'],
+  gps: ['GPS', 'Under the cockpit ridge'],
+  srv: ['Wing servo', 'Thin 8 mm wing servo, lying flat'],
+  cf_cross: ['Carbon cross tube', '8 mm, joins the two front spars behind the battery'],
+  cf_front: ['Front spar', '8 mm carbon tube, parallel to the leading edge'],
+  cf_rear: ['Rear spar', '6 mm carbon tube ahead of the elevon hinge'],
+  gear_main_leg: ['Main gear leg', 'Fixed; 60 mm belly clearance'],
+  gear_main_wheel: ['Main wheel', 'Ø45 mm'],
+  gear_nose_leg: ['Nose gear', 'Steerable fork'],
+  gear_nose_wheel: ['Nose wheel', 'Ø40 mm'],
+};
+function labelFor(name) {
+  const k = kind(name);
+  if (k === 'win' || k === 'tray' || k === 'dark') return LABEL[k];
+  if (name.startsWith('outer_')) return LABEL.outer;
+  if (name.startsWith('srv')) return LABEL.srv;
+  const base = name.replace(/_(R|L)$/, '');
+  return LABEL[base] || [name, ''];
+}
+
+function bytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out.buffer;
+}
+
+const group = new THREE.Group();
+scene.add(group);
+const shells = [];
+const rotors = [];
+const hinged = [];
+let sphere = null;
+const HERO = new THREE.Vector3(-0.72, 0.42, -0.55).normalize();
+
+// Frame the airframe itself, not its bounding sphere: a flat wing seen from above fills far less of the
+// screen than the sphere around it. fitPts holds every 5th airframe vertex.
+let fitPts = [];
+function fitDistance() {
+  const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * 0.8, th = tv * camera.aspect;
+  const fwd = HERO.clone().negate();
+  const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+  const up = new THREE.Vector3().crossVectors(right, fwd);
+  const rel = new THREE.Vector3();
+  let d = 0;
+  for (const p of fitPts) {
+    rel.subVectors(p, sphere.center);
+    d = Math.max(d, rel.dot(HERO) + Math.max(Math.abs(rel.dot(right)) / th, Math.abs(rel.dot(up)) / tv));
+  }
+  return THREE.MathUtils.clamp(d, controls.minDistance, controls.maxDistance);
+}
+function resetView() {
+  if (!sphere) return;
+  controls.target.copy(sphere.center);
+  camera.position.copy(sphere.center).addScaledVector(HERO, fitDistance());
+  controls.update();
+}
+
+// ---------- airflow
+// Streamlines from webtools/flow_b2.py: surface-following lines over and under the wing, wing-tip vortices,
+// and through-flow lines that enter the intakes, pass the fans and leave as jets along the exhaust trays.
+// Pulses travel along each line at the local flow speed (tau = time of flight), so they bunch up where the
+// air slows and stretch where it speeds up; the jets glow white.
+const FLOW_SPEED = 520;
+const flowU = {
+  uTime: { value: 100 },
+  uRes: { value: new THREE.Vector2(1, 1) },
+  uWidth: { value: 1.35 * renderer.getPixelRatio() },
+  uPeriod: { value: 260 },
+  uTail: { value: 0.42 },
+  uBase: { value: 0.06 },
+  uSlow: { value: new THREE.Vector3(0.16, 0.36, 1.0) },
+  uMid: { value: new THREE.Vector3(0.21, 0.78, 1.0) },
+  uFast: { value: new THREE.Vector3(0.92, 0.98, 1.0) },
+};
+const flowMat = new THREE.ShaderMaterial({
+  uniforms: flowU,
+  transparent: true,
+  depthWrite: false,
+  side: THREE.DoubleSide,
+  blending: THREE.AdditiveBlending,
+  vertexShader: `
+    attribute vec3 aPrev;
+    attribute vec3 aNext;
+    attribute float aSide;
+    attribute float aTau;
+    attribute float aSpd;
+    attribute float aFade;
+    uniform vec2 uRes;
+    uniform float uWidth;
+    varying float vTau;
+    varying float vSpd;
+    varying float vFade;
+    varying float vSide;
+    void main() {
+      mat4 pvm = projectionMatrix * modelViewMatrix;
+      vec4 c = pvm * vec4(position, 1.0);
+      vec4 a = pvm * vec4(aPrev, 1.0);
+      vec4 b = pvm * vec4(aNext, 1.0);
+      vec2 asp = vec2(uRes.x / uRes.y, 1.0);
+      vec2 d = (b.xy / b.w - a.xy / a.w) * asp;
+      float l = length(d);
+      d = l > 1e-6 ? d / l : vec2(1.0, 0.0);
+      c.xy += vec2(-d.y, d.x) / asp * aSide * uWidth / uRes.y * c.w;
+      gl_Position = c;
+      vTau = aTau; vSpd = aSpd; vFade = aFade; vSide = aSide;
+    }`,
+  fragmentShader: `
+    uniform float uTime;
+    uniform float uPeriod;
+    uniform float uTail;
+    uniform float uBase;
+    uniform vec3 uSlow;
+    uniform vec3 uMid;
+    uniform vec3 uFast;
+    varying float vTau;
+    varying float vSpd;
+    varying float vFade;
+    varying float vSide;
+    void main() {
+      float u = fract((uTime - vTau) / uPeriod);
+      float k = clamp(1.0 - u / uTail, 0.0, 1.0);
+      vec3 col = mix(uSlow, uMid, smoothstep(0.80, 1.0, vSpd));
+      col = mix(col, uFast, smoothstep(1.03, 1.30, vSpd));
+      col = mix(col, vec3(1.0), 0.5 * pow(k, 8.0));
+      float a = (uBase + (1.0 - uBase) * k * k) * vFade * (1.0 - smoothstep(0.45, 1.0, abs(vSide)));
+      gl_FragColor = vec4(col, a);
+    }`,
+});
+let flowMesh = null;
+
+function buildFlow(doc, floorY) {
+  const P = new Int16Array(bytes(doc.pos));
+  const T = new Uint16Array(bytes(doc.tau));
+  const S = new Uint8Array(bytes(doc.spd));
+  const F = doc.fade ? new Uint8Array(bytes(doc.fade)) : null;
+  const qp = doc.q_pos, qt = doc.q_tau;
+  const lines = [];
+  let first = 0;
+  doc.counts.forEach((n, li) => {
+    let ok = true;
+    for (let i = first; i < first + n && ok; i++) ok = P[i * 3 + 1] * qp > floorY + 6;
+    if (ok) lines.push([first, n, F ? F[li] / 255 : 1]);
+    first += n;
+  });
+  let nPts = 0, nSeg = 0;
+  for (const [, n] of lines) { nPts += n; nSeg += n - 1; }
+  const pos = new Float32Array(nPts * 6), prev = new Float32Array(nPts * 6), next = new Float32Array(nPts * 6);
+  const side = new Float32Array(nPts * 2), tau = new Float32Array(nPts * 2);
+  const spd = new Float32Array(nPts * 2), fade = new Float32Array(nPts * 2);
+  const index = new Uint32Array(nSeg * 6);
+  const put = (arr, v, j) => { arr[v * 3] = P[j * 3] * qp; arr[v * 3 + 1] = P[j * 3 + 1] * qp; arr[v * 3 + 2] = P[j * 3 + 2] * qp; };
+  let v = 0, e = 0;
+  for (const [s, n, lf] of lines) {
+    const tEnd = T[s + n - 1] * qt;
+    for (let i = 0; i < n; i++) {
+      const j = s + i, t = T[j] * qt;
+      const f = lf * Math.min(1, t / 60) * Math.min(1, Math.max(0, tEnd - t) / 90);
+      for (let k = 0; k < 2; k++, v++) {
+        put(pos, v, j);
+        put(prev, v, s + Math.max(i - 1, 0));
+        put(next, v, s + Math.min(i + 1, n - 1));
+        side[v] = k ? 1 : -1;
+        tau[v] = t;
+        spd[v] = S[j] / 100;
+        fade[v] = f;
+      }
+      if (i < n - 1) {
+        const a = v - 2;
+        index[e++] = a; index[e++] = v; index[e++] = a + 1;
+        index[e++] = a + 1; index[e++] = v; index[e++] = v + 1;
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aPrev', new THREE.BufferAttribute(prev, 3));
+  g.setAttribute('aNext', new THREE.BufferAttribute(next, 3));
+  g.setAttribute('aSide', new THREE.BufferAttribute(side, 1));
+  g.setAttribute('aTau', new THREE.BufferAttribute(tau, 1));
+  g.setAttribute('aSpd', new THREE.BufferAttribute(spd, 1));
+  g.setAttribute('aFade', new THREE.BufferAttribute(fade, 1));
+  g.setIndex(new THREE.BufferAttribute(index, 1));
+  flowMesh = new THREE.Mesh(g, flowMat);
+  flowMesh.frustumCulled = false;
+  scene.add(flowMesh);
+}
+
+function loadFlow(floorY) {
+  fetch('flow.json')
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(doc => { buildFlow(doc, floorY); apply(); })
+    .catch(() => { btn.flow.hidden = true; flowTag.hidden = true; });
+}
+
+function resize() {
+  const w = viewer.clientWidth, h = viewer.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.getDrawingBufferSize(flowU.uRes.value);
+}
+new ResizeObserver(resize).observe(viewer);
+resize();
+
+function addStage(box) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const rg = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  rg.addColorStop(0, '#1d1e22');
+  rg.addColorStop(0.5, '#0b0b0d');
+  rg.addColorStop(1, '#000000');
+  g.fillStyle = rg;
+  g.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const y = box.min.y - 2;
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1500, 96),
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  disc.rotation.x = -Math.PI / 2;
+  disc.position.set(sphere.center.x, y, sphere.center.z);
+  const catcher = new THREE.Mesh(new THREE.CircleGeometry(1500, 96), new THREE.ShadowMaterial({ opacity: 0.6 }));
+  catcher.rotation.x = -Math.PI / 2;
+  catcher.position.set(sphere.center.x, y + 0.5, sphere.center.z);
+  catcher.receiveShadow = true;
+  scene.add(disc, catcher);
+}
+
+fetch('model.json')
+  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(doc => {
+    for (const p of doc.parts) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bytes(p.pos)), 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bytes(p.nrm)), 3, true));
+      geo.setIndex(new THREE.BufferAttribute(p.idx32 ? new Uint32Array(bytes(p.idx)) : new Uint16Array(bytes(p.idx)), 1));
+      const k = kind(p.name);
+      const mesh = new THREE.Mesh(geo, mat[k]);
+      mesh.name = p.name;
+      mesh.castShadow = k !== 'dark';
+      mesh.receiveShadow = true;
+      const rot = doc.rotors && doc.rotors[p.name];
+      if (rot) {
+        const c = new THREE.Vector3(...rot.c);
+        geo.translate(-c.x, -c.y, -c.z);
+        mesh.position.copy(c);
+        rotors.push({ mesh, dir: rot.dir });
+      }
+      // split drag rudders open like a clamshell: upper half trailing edge up, lower half down
+      const h = p.name.startsWith('DR_') && doc.hinges && doc.hinges[p.name];
+      if (h) {
+        const a = new THREE.Vector3(...h.a), b = new THREE.Vector3(...h.b);
+        geo.translate(-a.x, -a.y, -a.z);
+        mesh.position.copy(a);
+        const open = p.name.startsWith('DR_lo') ? -h.up : h.up;
+        hinged.push({ mesh, axis: b.sub(a).normalize(), target: THREE.MathUtils.degToRad(32) * open, cur: 0 });
+      }
+      if (AIRFRAME.has(k)) {
+        shells.push(mesh);
+        const a = geo.attributes.position;
+        for (let i = 0; i < a.count; i += 5) fitPts.push(new THREE.Vector3(a.getX(i), a.getY(i), a.getZ(i)).add(mesh.position));
+      }
+      group.add(mesh);
+    }
+    const box = new THREE.Box3().setFromObject(group);
+    sphere = box.getBoundingSphere(new THREE.Sphere());
+    key.position.copy(sphere.center).add(new THREE.Vector3(-650, 1600, 750));
+    key.target.position.copy(sphere.center);
+    rim.position.copy(sphere.center).add(new THREE.Vector3(1400, 550, -950));
+    addStage(box);
+    resetView();
+    loading.hidden = true;
+    loadFlow(box.min.y - 2);
+  })
+  .catch(() => fail("Couldn't load the 3D model. Reload the page to try again."));
+
+// ---------- controls
+const state = { flow: true, xray: false, spin: !reduce, deflect: false, rotate: !reduce };
+const btn = {
+  flow: document.getElementById('btn-flow'),
+  xray: document.getElementById('btn-xray'),
+  spin: document.getElementById('btn-spin'),
+  deflect: document.getElementById('btn-deflect'),
+  rotate: document.getElementById('btn-rotate'),
+};
+function apply() {
+  for (const k of AIRFRAME) {
+    const m = mat[k];
+    m.transparent = state.xray;
+    m.opacity = state.xray ? (k === 'dark' ? 0.06 : 0.14) : 1;
+    m.depthWrite = !state.xray;
+    m.needsUpdate = true;
+  }
+  shells.forEach(s => { s.castShadow = !state.xray && kind(s.name) !== 'dark'; });
+  controls.autoRotate = state.rotate;
+  if (flowMesh) flowMesh.visible = state.flow;
+  flowTag.hidden = !(state.flow && flowMesh);
+  for (const k of Object.keys(btn)) btn[k].setAttribute('aria-pressed', String(state[k]));
+}
+for (const k of Object.keys(btn)) btn[k].addEventListener('click', () => { state[k] = !state[k]; apply(); });
+document.getElementById('btn-reset').addEventListener('click', resetView);
+apply();
+
+// ---------- part names
+const ray = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+function showLabel(name) {
+  if (!name) { hud.hidden = true; return; }
+  const [t, d] = labelFor(name);
+  hudT.textContent = t;
+  hudD.textContent = d;
+  hud.hidden = false;
+}
+function pick(x, y) {
+  if (!group.children.length) return;
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const targets = state.xray ? group.children.filter(o => !shells.includes(o)) : group.children;
+  const hit = ray.intersectObjects(targets, false)[0];
+  showLabel(hit ? hit.object.name : null);
+}
+let pending = null, down = null;
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || e.buttons !== 0) return;
+  if (!pending) requestAnimationFrame(() => { pick(pending.x, pending.y); pending = null; });
+  pending = { x: e.clientX, y: e.clientY };
+});
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointerup', e => {
+  if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) pick(e.clientX, e.clientY);
+  down = null;
+});
+canvas.addEventListener('pointerleave', () => showLabel(null));
+
+// ---------- loop
+const clock = new THREE.Clock();
+const SPIN = Math.PI * 2 * 1.6;
+const q = new THREE.Quaternion();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (state.spin) for (const r of rotors) r.mesh.rotation.x += r.dir * SPIN * dt;
+  for (const hg of hinged) {
+    const goal = state.deflect ? hg.target : 0;
+    hg.cur += (goal - hg.cur) * (reduce ? 1 : Math.min(1, dt * 4));
+    hg.mesh.quaternion.copy(q.setFromAxisAngle(hg.axis, hg.cur));
+  }
+  if (state.flow && !reduce) flowU.uTime.value = (flowU.uTime.value + FLOW_SPEED * dt) % flowU.uPeriod.value;
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
