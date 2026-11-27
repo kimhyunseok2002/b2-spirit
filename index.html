@@ -279,6 +279,31 @@ ul.todo li::before { content: ""; position: absolute; left: 2px; top: 18px; widt
 ul.todo li.done::before { background: var(--accent-ink); border-color: var(--accent-ink); }
 ul.todo li.done { color: var(--muted); }
 
+/* STL downloads */
+.dl-all { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.dl-all .cta-btn { display: inline-flex; align-items: center; gap: 10px; }
+.dl-all .meta { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.dl-group { display: grid; gap: 0; }
+.dl-group .panel-h { margin: 0 0 6px; }
+.dl-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 18px;
+  border-top: 1px solid var(--line2); padding: 10px 0;
+}
+.dl-row .nm { font-size: 14.5px; }
+.dl-row .nm small { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+.dl-row .sz { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dl-btn {
+  font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+  color: var(--fg); border: 1px solid var(--line2); border-radius: 2px; padding: 7px 12px; white-space: nowrap;
+}
+.dl-btn:hover { border-color: var(--accent); color: #fff; }
+@media (max-width: 560px) {
+  .dl-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .dl-row .sz { grid-column: 1; grid-row: 2; text-align: left; }
+  .dl-row .dl-btn { grid-column: 2; grid-row: 1 / span 2; }
+  .dl-all .cta-btn { flex: 1 1 100%; justify-content: center; }
+}
+
 /* follow band */
 .cta { border-top: 1px solid var(--line); background: radial-gradient(120% 160% at 0% 0%, rgba(208, 20, 44, .18), transparent 55%), #050506; }
 .cta-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; padding-block: 36px; }
@@ -367,6 +392,7 @@ footer { border-top: 1px solid var(--line); }
     <a href="#airframe"><span class="no">08</span>Airframe</a>
     <a href="#verification"><span class="no">09</span>CAD check</a>
     <a href="#next"><span class="no">10</span>Next steps</a>
+    <a href="#download"><span class="no">11</span>STL download</a>
   </div>
 </nav>
 
@@ -715,6 +741,46 @@ footer { border-top: 1px solid var(--line); }
         <li>Weigh the printed parts and re-check the CG</li>
         <li>ArduPilot ground tests, then taxi and first flight</li>
       </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="download" aria-labelledby="h-download">
+    <header class="sec-h"><span class="no">11</span><h2 id="h-download">STL download</h2><span class="tag">rev. v5</span></header>
+    <div class="sec-b">
+      <div class="dl-all">
+        <a class="cta-btn" href="stl/b2-spirit-1-35-v5-stl.zip" download>Download all STL (ZIP)</a>
+        <span class="meta">17 files · 1.4 MB zipped · binary STL in mm</span>
+      </div>
+      <p class="note">These are the Fusion 360 bodies as they stand at rev. v5, at full size in millimetres. The airframe is <b>not split for printing yet</b>: the centre section is 579 × 775 mm and the outer wings are solid, with no shelling, hinges or alignment pins. Use them to look, measure or plan your own split. Carbon spars, fans, servos and electronics are bought parts and aren't included.</p>
+
+      <div class="dl-group">
+        <p class="panel-h">Airframe</p>
+        <div class="dl-row"><span class="nm">Centre section<small>center.stl · 579 × 775 × 88 mm · intakes, S-ducts, nozzles, bays</small></span><span class="sz">2.4 MB</span><a class="dl-btn" href="stl/center.stl" download>Download</a></div>
+        <div class="dl-row"><span class="nm">Outer wing, left<small>outer_L.stl · 334 × 348 × 19 mm</small></span><span class="sz">204 KB</span><a class="dl-btn" href="stl/outer_L.stl" download>Download</a></div>
+        <div class="dl-row"><span class="nm">Outer wing, right<small>outer_R.stl · 334 × 348 × 19 mm</small></span><span class="sz">196 KB</span><a class="dl-btn" href="stl/outer_R.stl" download>Download</a></div>
+        <div class="dl-row"><span class="nm">Battery hatch<small>hatch_batt.stl · 52 × 111 × 17 mm</small></span><span class="sz">20 KB</span><a class="dl-btn" href="stl/hatch_batt.stl" download>Download</a></div>
+        <div class="dl-row"><span class="nm">Avionics hatch<small>hatch_av.stl · 118 × 76 × 7 mm</small></span><span class="sz">14 KB</span><a class="dl-btn" href="stl/hatch_av.stl" download>Download</a></div>
+      </div>
+
+      <div class="dl-group">
+        <p class="panel-h">Control surfaces</p>
+        <div class="dl-row"><span class="nm">Elevon, left<small>elevon_L.stl · 111 × 102 × 10 mm</small></span><span class="sz">18 KB</span><a class="dl-btn" href="stl/elevon_L.stl" download>Download</a></div>
+        <div class="dl-row"><span class="nm">Elevon, right<small>elevon_R.stl · 111 × 102 × 10 mm</small></span><span class="sz">18 KB</span><a class="dl-btn" href="stl/elevon_R.stl" download>Download</a></div>
+        <div class="dl-row"><span class="nm">Drag rudder, upper left<small>DR_up_L.stl · 124 × 115 × 5 mm</small></span><span class="sz">9 KB</span><a class="dl-btn" href="stl/DR_up_L.stl" download>Download</a></div>
+        <div class="dl-row"><span class="nm">Drag rudder, upper right<small>DR_up_R.stl · 124 × 115 × 5 mm</small></span><span class="sz">10 KB</span><a class="dl-btn" href="stl/DR_up_R.stl" download>Download</a></div>
+        <div class="dl-row"><span class="nm">Drag rudder, lower left<small>DR_lo_L.stl · 124 × 115 × 6 mm</small></span><span class="sz">15 KB</span><a class="dl-btn" href="stl/DR_lo_L.stl" download>Download</a></div>
+        <div class="dl-row"><span class="nm">Drag rudder, lower right<small>DR_lo_R.stl · 124 × 115 × 6 mm</small></span><span class="sz">14 KB</span><a class="dl-btn" href="stl/DR_lo_R.stl" download>Download</a></div>
+      </div>
+
+      <div class="dl-group">
+        <p class="panel-h">Landing gear</p>
+        <div class="dl-row"><span class="nm">Main leg, left<small>gear_main_leg_L.stl · 4 × 32 × 47 mm</small></span><span class="sz">24 KB</span><a class="dl-btn" href="stl/gear_main_leg_L.stl" download>Download</a></div>
+        <div class="dl-row"><span class="nm">Main leg, right<small>gear_main_leg_R.stl · 4 × 32 × 47 mm</small></span><span class="sz">24 KB</span><a class="dl-btn" href="stl/gear_main_leg_R.stl" download>Download</a></div>
+        <div class="dl-row"><span class="nm">Main wheel, left<small>gear_main_wheel_L.stl · Ø45 × 11 mm</small></span><span class="sz">70 KB</span><a class="dl-btn" href="stl/gear_main_wheel_L.stl" download>Download</a></div>
+        <div class="dl-row"><span class="nm">Main wheel, right<small>gear_main_wheel_R.stl · Ø45 × 11 mm</small></span><span class="sz">70 KB</span><a class="dl-btn" href="stl/gear_main_wheel_R.stl" download>Download</a></div>
+        <div class="dl-row"><span class="nm">Nose leg<small>gear_nose_leg.stl · 4 × 21 × 60 mm</small></span><span class="sz">54 KB</span><a class="dl-btn" href="stl/gear_nose_leg.stl" download>Download</a></div>
+        <div class="dl-row"><span class="nm">Nose wheel<small>gear_nose_wheel.stl · Ø40 × 10 mm</small></span><span class="sz">66 KB</span><a class="dl-btn" href="stl/gear_nose_wheel.stl" download>Download</a></div>
+      </div>
     </div>
   </section>
 </main>
